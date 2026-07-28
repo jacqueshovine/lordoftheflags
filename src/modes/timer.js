@@ -11,6 +11,7 @@ export default {
   // ========================================================================================================================
   hasRegions: true,
   regions: ['World', 'Africa', 'America', 'Asia', 'Europe', 'Oceania'],
+  groups: ['Commonwealth'],
   hasTimer: true,
   timerDuration: 30, // in seconds
   feedbackDelay: 500, // faster feedback for timer mode

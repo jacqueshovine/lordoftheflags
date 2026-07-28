@@ -6,6 +6,10 @@ const props = defineProps({
   region: {
     type: String,
     required: true
+  },
+  stamp: {
+    type: String,
+    default: null
   }
 });
 
@@ -22,6 +26,7 @@ function handleClick() {
 <template>
   <button class="region" @click="handleClick">
     <span class="name">{{ region }}</span>
+    <span v-if="props.stamp" class="stamp">{{ props.stamp }}</span>
     <span v-if="gameStore.currentMode.id === 'classic'" class="score">
       {{ regionScore.maxAchieved }} / {{ regionScore.maxPossible }}
     </span>
@@ -70,5 +75,13 @@ function handleClick() {
   letter-spacing: 0;
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
+}
+.stamp {
+  color: var(--stamp-green);
+  border-color: var(--stamp-green);
+}
+.region:hover .stamp {
+  color: var(--parchment-50);
+  border-color: var(--parchment-50);
 }
 </style>

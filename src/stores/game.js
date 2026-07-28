@@ -29,14 +29,22 @@ export const useGameStore = defineStore('game', () => {
   // Scores organized by mode, then by region (initialized dynamically in setMode)
   const maxAchievedScores = ref({});
 
+  // A "region" can be a continent (flag.continent) or a group (flag.groups)
+  function flagMatchesRegion(flag, region) {
+    return flag.continent === region || Boolean(flag.groups?.includes(region));
+  }
+
   // ========================================================================================================================
   // GETTERS -- Computed/Derived Values (Read-only)
   // ========================================================================================================================
-  const getRegions = computed(() => currentMode.value?.regions || []);
+  const getRegions = computed(() => [
+    ...(currentMode.value?.regions || []),
+    ...(currentMode.value?.groups || [])
+  ]);
 
   const getFilteredFlags = computed(() => {
     if (currentFilter.value) {
-      return flags.filter(flag => flag.continent === currentFilter.value);
+      return flags.filter(flag => flagMatchesRegion(flag, currentFilter.value));
     }
     return flags;
   });
@@ -44,11 +52,11 @@ export const useGameStore = defineStore('game', () => {
   const getRegionScores = computed(() => {
     const scores = {};
     const modeId = currentMode.value?.id;
-    
+
     getRegions.value.forEach(region => {
-      const maxPossible = region === 'World' 
+      const maxPossible = region === 'World'
         ? flags.length
-        : flags.filter(f => f.continent === region).length;
+        : flags.filter(f => flagMatchesRegion(f, region)).length;
       
       scores[region] = {
         maxPossible,
@@ -79,9 +87,9 @@ export const useGameStore = defineStore('game', () => {
     
     // Initialize scores for this mode if they don't exist
     if (!maxAchievedScores.value[mode.id]) {
-      // The object will look like: { 'World': 0, 'Africa': 0, ... }
+      // The object will look like: { 'World': 0, 'Africa': 0, 'Commonwealth': 0, ... }
       maxAchievedScores.value[mode.id] = Object.fromEntries(
-        mode.regions.map(region => [region, 0])
+        getRegions.value.map(region => [region, 0])
       );
     }
   }

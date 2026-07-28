@@ -11,7 +11,7 @@ export default {
         parchment: { 50:  'var(--parchment-50)',  100: 'var(--parchment-100)', 200: 'var(--parchment-200)' },
         forest:    { 500: 'var(--forest-500)',    700: 'var(--forest-700)' },
         earth:     { 500: 'var(--earth-500)',     700: 'var(--earth-700)' },
-        stamp:     { red: 'var(--stamp-red)',     gold: 'var(--stamp-gold)' },
+        stamp:     { red: 'var(--stamp-red)',     gold: 'var(--stamp-gold)',    green: 'var(--stamp-green)' },
       },
       fontFamily: {
         display: ['var(--font-display)', 'serif'],
