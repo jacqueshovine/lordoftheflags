@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { shuffle, preloadFlags } from '@/utils/helpers';
+import { track } from '@/utils/tracking';
 import flags from '@/data/countries.json';
 import classicMode from '@/modes/classic.js';
 import timerMode from '@/modes/timer.js';
@@ -146,10 +147,13 @@ export const useGameStore = defineStore('game', () => {
 
   function checkAnswer(selectedFlag) {
     selectedAnswer.value = selectedFlag.code;
+    const isCorrect = selectedFlag.code === flagToGuess.value.code;
     
-    if (selectedFlag.code === flagToGuess.value.code) {
+    if (isCorrect) {
       currentScore.value++;
     }
+
+    track('flag_answered', { country: flagToGuess.value.code, is_correct: isCorrect });
     
     const delay = currentMode.value?.feedbackDelay || 1500;
     setTimeout(() => {
