@@ -26,6 +26,9 @@ export const useGameStore = defineStore('game', () => {
   
   // Keep references to preloaded images to prevent garbage collection
   const preloadedImages = ref([]);
+
+  // Pending "next round" timeout, kept so it can be cancelled when leaving a game
+  let nextRoundTimeout = null;
   
   // Scores organized by mode, then by region (initialized dynamically in setMode)
   const maxAchievedScores = ref({});
@@ -95,6 +98,15 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
+  // Send a game lifecycle event with the context shared by all of them
+  function trackGame(event, params = {}) {
+    track(event, {
+      game_mode: currentMode.value.id,
+      game_region: getCurrentRegion.value,
+      ...params
+    });
+  }
+
   async function initGame(filter = null) {
     currentFilter.value = filter;
     shuffledFlags.value = shuffle([...getFilteredFlags.value]);
@@ -111,6 +123,8 @@ export const useGameStore = defineStore('game', () => {
 
     // Let the mode decide how many rounds
     roundsLeft.value = currentMode.value.initRounds(shuffledFlags.value.length);
+
+    trackGame('game_started');
 
     nextRound();
   }
@@ -157,7 +171,7 @@ export const useGameStore = defineStore('game', () => {
     track('flag_answered', { flag_country: flagToGuess.value.code, flag_is_correct: isCorrect });
     
     const delay = currentMode.value?.feedbackDelay || 1500;
-    setTimeout(() => {
+    nextRoundTimeout = setTimeout(() => {
       selectedAnswer.value = null;
       flagToGuess.value = null;
       nextRound();
@@ -166,9 +180,17 @@ export const useGameStore = defineStore('game', () => {
 
   function endGame() {
     gameEnding.value = true;
+    trackGame('game_completed', { game_score: currentScore.value });
   }
 
   function resetGame(playAgain = false) {
+    clearTimeout(nextRoundTimeout);
+
+    // Leaving a game that hasn't reached its end means the player quit
+    if (gameRunning.value && !gameEnding.value) {
+      trackGame('game_aborted', { game_score: currentScore.value });
+    }
+
     // Update the max score for the current mode and region
     const modeId = currentMode.value?.id;
     const region = getCurrentRegion.value;
