@@ -153,7 +153,8 @@ export const useGameStore = defineStore('game', () => {
       currentScore.value++;
     }
 
-    track('flag_answered', { country: flagToGuess.value.code, is_correct: isCorrect });
+    // Send tracking event
+    track('flag_answered', { flag_country: flagToGuess.value.code, flag_is_correct: isCorrect });
     
     const delay = currentMode.value?.feedbackDelay || 1500;
     setTimeout(() => {
