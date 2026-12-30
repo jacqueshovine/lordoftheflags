@@ -49,7 +49,6 @@ function setCurrentMode(mode) {
           v-for="region in gameStore.getRegions"
           :key="region"
           :region="region"
-          :stamp="region == 'Commonwealth' ? 'New' : null"
         />
       </div>
     </div>
